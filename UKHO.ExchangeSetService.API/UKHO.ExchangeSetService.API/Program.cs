@@ -99,13 +99,49 @@ namespace UKHO.ExchangeSetService.API
                             ValidAudience = azureAdB2CConfiguration.ClientId,
                             ValidIssuer = $"{essAzureADConfiguration.MicrosoftOnlineLoginUrl}{azureAdB2CConfiguration.TenantId}/v2.0"
                         };
+                    })
+                    .AddPolicyScheme("MultiAuthSchemes", "MultiAuthSchemes", options =>
+                    {
+                        options.ForwardDefaultSelector = context =>
+                        {
+                            var authorization = context.Request.Headers.Authorization.ToString();
+                            if (!string.IsNullOrEmpty(authorization) && authorization.StartsWith("Bearer ", StringComparison.OrdinalIgnoreCase))
+                            {
+                                var token = authorization["Bearer ".Length..].Trim();
+                                var tokenHandler = new Microsoft.IdentityModel.JsonWebTokens.JsonWebTokenHandler();
+                                if (tokenHandler.CanReadToken(token))
+                                {
+                                    string issuer;
+                                    try
+                                    {
+                                        issuer = tokenHandler.ReadJsonWebToken(token).Issuer ?? string.Empty;
+                                    }
+                                    catch (ArgumentException)
+                                    {
+                                        // Malformed token payload; let the bearer handler reject it with 401.
+                                        return "AzureAD";
+                                    }
+                                    if (!string.IsNullOrEmpty(essAzureADConfiguration.TenantId) && issuer.Contains(essAzureADConfiguration.TenantId, StringComparison.OrdinalIgnoreCase))
+                                    {
+                                        return "AzureAD";
+                                    }
+                                    if ((!string.IsNullOrEmpty(essAzureADConfiguration.MicrosoftOnlineLoginUrl) && issuer.StartsWith(essAzureADConfiguration.MicrosoftOnlineLoginUrl, StringComparison.OrdinalIgnoreCase))
+                                        || (!string.IsNullOrEmpty(azureAdB2CConfiguration.TenantId) && string.Equals(issuer, $"https://sts.windows.net/{azureAdB2CConfiguration.TenantId}/", StringComparison.OrdinalIgnoreCase)))
+                                    {
+                                        return "AzureADB2C";
+                                    }
+                                    return "AzureB2C";
+                                }
+                            }
+                            return "AzureAD";
+                        };
                     });
 
             builder.Services.AddAuthorization(options =>
             {
                 options.DefaultPolicy = new AuthorizationPolicyBuilder()
                 .RequireAuthenticatedUser()
-                .AddAuthenticationSchemes("AzureAD", "AzureB2C", "AzureADB2C")
+                .AddAuthenticationSchemes("MultiAuthSchemes")
                 .Build();
             });
 
