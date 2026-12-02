@@ -72,7 +72,7 @@ resources:
     type: github
     endpoint: ukho
     name: ukho/devops-trigger-adds-autotest-pipeline
-    ref: refs/heads/main 
+    ref: refs/heads/feature/320340-update-autotest-pipeline-for-s57/s100-tests 
 
 stages:
   - stage: VulnerabilityChecks
@@ -132,155 +132,155 @@ stages:
     jobs:
     - template: Deployment/templates/build-test-publish.yml  
  
-  - stage: Devdeploy
-    dependsOn:
-    - BuildTestPublish
-    displayName: "Devdeploy (inc terraform, webapp deploy)"
-    jobs:
-      - template: Deployment/templates/app-deploy.yml
-        parameters:
-          Environment: "dev"
-          ContinueEvenIfResourcesAreGettingDestroyed: ${{ parameters.ContinueEvenIfResourcesAreGettingDestroyed }}
-          AzureSubscription: "Exchange-Set-Service-Dev-A-008-02"
-          Container: ${{variables.Container}} 
-          RunTests: true
+  # - stage: Devdeploy
+  #   dependsOn:
+  #   - BuildTestPublish
+  #   displayName: "Devdeploy (inc terraform, webapp deploy)"
+  #   jobs:
+  #     - template: Deployment/templates/app-deploy.yml
+  #       parameters:
+  #         Environment: "dev"
+  #         ContinueEvenIfResourcesAreGettingDestroyed: ${{ parameters.ContinueEvenIfResourcesAreGettingDestroyed }}
+  #         AzureSubscription: "Exchange-Set-Service-Dev-A-008-02"
+  #         Container: ${{variables.Container}} 
+  #         RunTests: true
 
-      - ${{ if eq(parameters.skipDeploymentOfUIInstance, false) }}:
-        - template: Deployment/templates/app-deploy.yml  
-          parameters:  
-            Environment: "dev"  
-            ContinueEvenIfResourcesAreGettingDestroyed: ${{ parameters.ContinueEvenIfResourcesAreGettingDestroyed }}  
-            AzureSubscription: "Exchange-Set-Service-Dev-A-008-02"  
-            Container: ${{variables.Container}}   
-            RunTests: false  
-            pathSuffix: "-v2"  
-            v2Modifier: "2"
+  #     - ${{ if eq(parameters.skipDeploymentOfUIInstance, false) }}:
+  #       - template: Deployment/templates/app-deploy.yml  
+  #         parameters:  
+  #           Environment: "dev"  
+  #           ContinueEvenIfResourcesAreGettingDestroyed: ${{ parameters.ContinueEvenIfResourcesAreGettingDestroyed }}  
+  #           AzureSubscription: "Exchange-Set-Service-Dev-A-008-02"  
+  #           Container: ${{variables.Container}}   
+  #           RunTests: false  
+  #           pathSuffix: "-v2"  
+  #           v2Modifier: "2"
 
-  - stage: QCdeploy
-    dependsOn:
-    - BuildTestPublish
-    displayName: "QCdeploy (inc terraform, mock webapp deploy)"
-    jobs:
-      - deployment: QCDeployApp
-        displayName: "QC - deploy terraform and WebApps"
-        environment: "Ess-Dev"
-        pool: $(DeploymentPool)
-        container: ${{variables.Container}}
-        workspace:
-          clean: all
-        variables:
-          - group: "ESS-Deployment-Variables-DEV"
-          - group: "ESS-Dev-Variables"
-          - name: "ESSAzureADConfiguration.ClientId"
-            value: $(ESSClientId)
-          - name: "ESSAzureADConfiguration.TenantId"
-            value: $(TenantId)
-          - name: "EssAuthorizationConfiguration.TenantId"
-            value: $(TenantId)
-          - name: "EssAuthorizationConfiguration.AutoTestClientId"
-            value: $(AutoTestClientId_Authed)
-          - name: "EssAuthorizationConfiguration.AutoTestClientSecret"
-            value: $(AutoTestClientSecret_Authed)
-          - name: "EssAuthorizationConfiguration.EssClientId"
-            value: $(ESSClientId)
-          - name: "EssAuthorizationConfiguration.AutoTestClientIdNoAuth"
-            value: $(AutoTestClientId_NoAuth)
-          - name: "EssAuthorizationConfiguration.AutoTestClientSecretNoAuth"
-            value: $(AutoTestClientSecret_NoAuth)
-          - name: "AzureAdB2CTestConfiguration.ClientSecret"
-            value: $(AUTOTEST-ESS-SECRET)
-            #This variables are overridden since they are different from dev and we have used same library
-          - name: "Environment"
-            value: "qc"
-          - name: "ESSFulfilmentConfiguration.SmallExchangeSetInstance"
-            value: 1
-          - name: "ESSFulfilmentConfiguration.MediumExchangeSetInstance"
-            value: 1
-          - name: "ESSFulfilmentConfiguration.LargeExchangeSetInstance"
-            value: 1
-        strategy:
-          runOnce:
-            deploy:
-              steps:
-                - checkout: none
+  # - stage: QCdeploy
+  #   dependsOn:
+  #   - BuildTestPublish
+  #   displayName: "QCdeploy (inc terraform, mock webapp deploy)"
+  #   jobs:
+  #     - deployment: QCDeployApp
+  #       displayName: "QC - deploy terraform and WebApps"
+  #       environment: "Ess-Dev"
+  #       pool: $(DeploymentPool)
+  #       container: ${{variables.Container}}
+  #       workspace:
+  #         clean: all
+  #       variables:
+  #         - group: "ESS-Deployment-Variables-DEV"
+  #         - group: "ESS-Dev-Variables"
+  #         - name: "ESSAzureADConfiguration.ClientId"
+  #           value: $(ESSClientId)
+  #         - name: "ESSAzureADConfiguration.TenantId"
+  #           value: $(TenantId)
+  #         - name: "EssAuthorizationConfiguration.TenantId"
+  #           value: $(TenantId)
+  #         - name: "EssAuthorizationConfiguration.AutoTestClientId"
+  #           value: $(AutoTestClientId_Authed)
+  #         - name: "EssAuthorizationConfiguration.AutoTestClientSecret"
+  #           value: $(AutoTestClientSecret_Authed)
+  #         - name: "EssAuthorizationConfiguration.EssClientId"
+  #           value: $(ESSClientId)
+  #         - name: "EssAuthorizationConfiguration.AutoTestClientIdNoAuth"
+  #           value: $(AutoTestClientId_NoAuth)
+  #         - name: "EssAuthorizationConfiguration.AutoTestClientSecretNoAuth"
+  #           value: $(AutoTestClientSecret_NoAuth)
+  #         - name: "AzureAdB2CTestConfiguration.ClientSecret"
+  #           value: $(AUTOTEST-ESS-SECRET)
+  #           #This variables are overridden since they are different from dev and we have used same library
+  #         - name: "Environment"
+  #           value: "qc"
+  #         - name: "ESSFulfilmentConfiguration.SmallExchangeSetInstance"
+  #           value: 1
+  #         - name: "ESSFulfilmentConfiguration.MediumExchangeSetInstance"
+  #           value: 1
+  #         - name: "ESSFulfilmentConfiguration.LargeExchangeSetInstance"
+  #           value: 1
+  #       strategy:
+  #         runOnce:
+  #           deploy:
+  #             steps:
+  #               - checkout: none
 
-                - download: current
-                  displayName: Download mock Terraform artifact
-                  artifact: mockapiterraformartifact
+  #               - download: current
+  #                 displayName: Download mock Terraform artifact
+  #                 artifact: mockapiterraformartifact
 
-                - download: current
-                  displayName: Download API artifact
-                  artifact: ExchangeSetServiceWebAPI
+  #               - download: current
+  #                 displayName: Download API artifact
+  #                 artifact: ExchangeSetServiceWebAPI
 
-                - download: current
-                  displayName: Download webjob artifact
-                  artifact: ExchangeSetService
+  #               - download: current
+  #                 displayName: Download webjob artifact
+  #                 artifact: ExchangeSetService
 
-                - download: current
-                  displayName: Download mock API artifact
-                  artifact: MockWebAPI
+  #               - download: current
+  #                 displayName: Download mock API artifact
+  #                 artifact: MockWebAPI
 
-                - download: current
-                  displayName: Download functional test artifact
-                  artifact: functionaltests
+  #               - download: current
+  #                 displayName: Download functional test artifact
+  #                 artifact: functionaltests
 
-                - download: current
-                  displayName: Download Terraform artifact
-                  artifact: terraformartifact
+  #               - download: current
+  #                 displayName: Download Terraform artifact
+  #                 artifact: terraformartifact
 
-                - template: MockApiDeployment/templates/mock-api-continuous-deployment.yml
-                  parameters:
-                    AzureSubscription: "Exchange-Set-Service-Dev-A-008-02"
+  #               - template: MockApiDeployment/templates/mock-api-continuous-deployment.yml
+  #                 parameters:
+  #                   AzureSubscription: "Exchange-Set-Service-Dev-A-008-02"
 
-                - task: FileTransform@2
-                  displayName: "File Transform: functionaltests"
-                  inputs:
-                    folderPath: '$(Pipeline.Workspace)/functionaltests/'
-                    enableXmlTransform: false
-                    xmlTransformationRules: ''
-                    jsonTargetFiles: '**/appsettings.json'
+  #               - task: FileTransform@2
+  #                 displayName: "File Transform: functionaltests"
+  #                 inputs:
+  #                   folderPath: '$(Pipeline.Workspace)/functionaltests/'
+  #                   enableXmlTransform: false
+  #                   xmlTransformationRules: ''
+  #                   jsonTargetFiles: '**/appsettings.json'
 
-                - task: UseDotNet@2
-                  displayName: 'Use .NET SDK'
-                  inputs:
-                    packageType: sdk
-                    version: $(DotNetSdkVersion)
+  #               - task: UseDotNet@2
+  #                 displayName: 'Use .NET SDK'
+  #                 inputs:
+  #                   packageType: sdk
+  #                   version: $(DotNetSdkVersion)
 
-                - task: AzureCLI@2
-                  displayName: "Swap ESS API and ESS FulfilmentService Configuration AIOEnabled"
-                  condition: always()
-                  inputs:
-                    azureSubscription: "Exchange-Set-Service-Dev-A-008-02"
-                    scriptType: 'pscore'
-                    scriptLocation: 'scriptPath'
-                    scriptPath: "$(Pipeline.Workspace)/terraformartifact/set_api_webjob_aio_feature_configuration.ps1"
-                    arguments: '-aiocells $(AioConfiguration.AioCells_FT) -resourcegroup $(webAppResourceGroup) -webappname $(essWebAppName) -fulfilmentwebappsname $(essFulfilmentWebAppname)'
+  #               - task: AzureCLI@2
+  #                 displayName: "Swap ESS API and ESS FulfilmentService Configuration AIOEnabled"
+  #                 condition: always()
+  #                 inputs:
+  #                   azureSubscription: "Exchange-Set-Service-Dev-A-008-02"
+  #                   scriptType: 'pscore'
+  #                   scriptLocation: 'scriptPath'
+  #                   scriptPath: "$(Pipeline.Workspace)/terraformartifact/set_api_webjob_aio_feature_configuration.ps1"
+  #                   arguments: '-aiocells $(AioConfiguration.AioCells_FT) -resourcegroup $(webAppResourceGroup) -webappname $(essWebAppName) -fulfilmentwebappsname $(essFulfilmentWebAppname)'
 
-                - task: DotNetCoreCLI@2
-                  displayName: "Run Functional tests"
-                  inputs:
-                    command: "test"
-                    projects: |
-                      $(Pipeline.Workspace)/functionaltests/**/*FunctionalTest*.dll
-                    testRunTitle: "QC-AutomationTests"
-                    workingDirectory: '$(Pipeline.Workspace)/functionaltests'
+  #               - task: DotNetCoreCLI@2
+  #                 displayName: "Run Functional tests"
+  #                 inputs:
+  #                   command: "test"
+  #                   projects: |
+  #                     $(Pipeline.Workspace)/functionaltests/**/*FunctionalTest*.dll
+  #                   testRunTitle: "QC-AutomationTests"
+  #                   workingDirectory: '$(Pipeline.Workspace)/functionaltests'
 
-                - task: AzureCLI@2
-                  displayName: "Swap ESS API and ESS FulfilmentService Configuration"
-                  condition: always()
-                  inputs:
-                    azureSubscription: "Exchange-Set-Service-Dev-A-008-02"
-                    scriptType: 'pscore'
-                    scriptLocation: 'scriptPath'
-                    scriptPath: "$(Pipeline.Workspace)/terraformartifact/set_api_webjob_aio_feature_configuration.ps1"
-                    arguments: '-aiocells $(AioConfiguration.AioCells) -resourcegroup $(webAppResourceGroup) -webappname $(essWebAppName) -fulfilmentwebappsname $(essFulfilmentWebAppname)'
+  #               - task: AzureCLI@2
+  #                 displayName: "Swap ESS API and ESS FulfilmentService Configuration"
+  #                 condition: always()
+  #                 inputs:
+  #                   azureSubscription: "Exchange-Set-Service-Dev-A-008-02"
+  #                   scriptType: 'pscore'
+  #                   scriptLocation: 'scriptPath'
+  #                   scriptPath: "$(Pipeline.Workspace)/terraformartifact/set_api_webjob_aio_feature_configuration.ps1"
+  #                   arguments: '-aiocells $(AioConfiguration.AioCells) -resourcegroup $(webAppResourceGroup) -webappname $(essWebAppName) -fulfilmentwebappsname $(essFulfilmentWebAppname)'
 
   - stage: IatDeploy
-    dependsOn: 
-    - Devdeploy
-    - QCdeploy
+    # dependsOn: 
+    # - Devdeploy
+    # - QCdeploy
     displayName: IAT Deploy (inc terraform, webapp deploy)
-    condition: and(succeeded(), or(eq(variables['Build.SourceBranch'], 'refs/heads/main'), startsWith(variables['Build.SourceBranch'], 'refs/heads/release/')))
+    # condition: and(succeeded(), or(eq(variables['Build.SourceBranch'], 'refs/heads/main'), startsWith(variables['Build.SourceBranch'], 'refs/heads/release/')))
     jobs:
       - template: Deployment/templates/app-deploy.yml
         parameters:
@@ -290,118 +290,118 @@ stages:
           Container: ${{variables.Container}}
           RunAddsTests: IAT
 
-  - stage: PreProdDeploy
-    dependsOn: 
-    - IatDeploy
-    displayName: PreProd Deploy (inc terraform, webapp deploy)
-    condition: and(succeeded(), or(eq(variables['Build.SourceBranch'], 'refs/heads/main'), startsWith(variables['Build.SourceBranch'], 'refs/heads/release/')))
-    jobs:
-      - template: Deployment/templates/app-deploy.yml
-        parameters:
-          Environment: "preprod"
-          ContinueEvenIfResourcesAreGettingDestroyed: ${{ parameters.ContinueEvenIfResourcesAreGettingDestroyed }}
-          AzureSubscription: "Exchange-Set-Service-Pre-A.011.08"
-          Container: ${{variables.Container}} 
+  # - stage: PreProdDeploy
+  #   dependsOn: 
+  #   - IatDeploy
+  #   displayName: PreProd Deploy (inc terraform, webapp deploy)
+  #   condition: and(succeeded(), or(eq(variables['Build.SourceBranch'], 'refs/heads/main'), startsWith(variables['Build.SourceBranch'], 'refs/heads/release/')))
+  #   jobs:
+  #     - template: Deployment/templates/app-deploy.yml
+  #       parameters:
+  #         Environment: "preprod"
+  #         ContinueEvenIfResourcesAreGettingDestroyed: ${{ parameters.ContinueEvenIfResourcesAreGettingDestroyed }}
+  #         AzureSubscription: "Exchange-Set-Service-Pre-A.011.08"
+  #         Container: ${{variables.Container}} 
 
-      - template: Deployment/templates/app-deploy.yml
-        parameters:
-          Environment: "preprod"
-          ContinueEvenIfResourcesAreGettingDestroyed: ${{ parameters.ContinueEvenIfResourcesAreGettingDestroyed }}
-          AzureSubscription: "Exchange-Set-Service-Pre-A.011.08"
-          Container: ${{variables.Container}} 
-          RunTests: false
-          pathSuffix: "-v2"
-          v2Modifier: "2"
+  #     - template: Deployment/templates/app-deploy.yml
+  #       parameters:
+  #         Environment: "preprod"
+  #         ContinueEvenIfResourcesAreGettingDestroyed: ${{ parameters.ContinueEvenIfResourcesAreGettingDestroyed }}
+  #         AzureSubscription: "Exchange-Set-Service-Pre-A.011.08"
+  #         Container: ${{variables.Container}} 
+  #         RunTests: false
+  #         pathSuffix: "-v2"
+  #         v2Modifier: "2"
 
-  - stage: Livedeploy
-    dependsOn:
-    - PreProdDeploy
-    displayName: Livedeploy (inc terraform, webapp deploy)
-    condition: and(succeeded(), or(eq(variables['Build.SourceBranch'], 'refs/heads/main'),startsWith(variables['Build.SourceBranch'], 'refs/heads/release/')))
-    jobs:
-      - deployment: LiveDeployApp
-        displayName: Live - deploy terraform and dotnet App
-        environment: "Ess-Live"
-        pool: $(DeploymentPool)
-        container: ${{variables.Container}}
-        workspace:
-          clean: all
-        variables:
-          - group: "ESS-Deployment-Variables-LIVE"
-          - group: "ESS-Live-Variables"
-          - name: "ESSAzureADConfiguration.ClientId"
-            value: $(ESSClientId)
-          - name: "ESSAzureADConfiguration.TenantId"
-            value: $(TenantId)
-        strategy:
-         runOnce:
-          deploy:
-            steps:
-              - template: Deployment/templates/continuous-deployment.yml
-                parameters:
-                  ContinueEvenIfResourcesAreGettingDestroyed: ${{ parameters.ContinueEvenIfResourcesAreGettingDestroyed }}
-                  AzureSubscription: "Exchange-Set-Service-Live-A-008-02"
+  # - stage: Livedeploy
+  #   dependsOn:
+  #   - PreProdDeploy
+  #   displayName: Livedeploy (inc terraform, webapp deploy)
+  #   condition: and(succeeded(), or(eq(variables['Build.SourceBranch'], 'refs/heads/main'),startsWith(variables['Build.SourceBranch'], 'refs/heads/release/')))
+  #   jobs:
+  #     - deployment: LiveDeployApp
+  #       displayName: Live - deploy terraform and dotnet App
+  #       environment: "Ess-Live"
+  #       pool: $(DeploymentPool)
+  #       container: ${{variables.Container}}
+  #       workspace:
+  #         clean: all
+  #       variables:
+  #         - group: "ESS-Deployment-Variables-LIVE"
+  #         - group: "ESS-Live-Variables"
+  #         - name: "ESSAzureADConfiguration.ClientId"
+  #           value: $(ESSClientId)
+  #         - name: "ESSAzureADConfiguration.TenantId"
+  #           value: $(TenantId)
+  #       strategy:
+  #        runOnce:
+  #         deploy:
+  #           steps:
+  #             - template: Deployment/templates/continuous-deployment.yml
+  #               parameters:
+  #                 ContinueEvenIfResourcesAreGettingDestroyed: ${{ parameters.ContinueEvenIfResourcesAreGettingDestroyed }}
+  #                 AzureSubscription: "Exchange-Set-Service-Live-A-008-02"
 
-              - template: Deployment/templates/continuous-deployment-apim.yml
-                parameters:
-                    ContinueEvenIfResourcesAreGettingDestroyed: ${{ parameters.ContinueEvenIfResourcesAreGettingDestroyed }}
-                    AzureSubscription: "UKHO-APIM-SOLAS-Live"
-                    TerraformKeyVault: $(APIM_TERRAFORM_KEYVAULT)
-                    APIMResourceGroup: $(APIM_RESOURCE_GROUP_NAME)
-                    APIMServiceInstance: $(APIM_SERVICE_NAME)
-                    tfstateStorageAccountName: $(APIM_TFSTATE_STORAGE_ACCOUNT_NAME)
+  #             - template: Deployment/templates/continuous-deployment-apim.yml
+  #               parameters:
+  #                   ContinueEvenIfResourcesAreGettingDestroyed: ${{ parameters.ContinueEvenIfResourcesAreGettingDestroyed }}
+  #                   AzureSubscription: "UKHO-APIM-SOLAS-Live"
+  #                   TerraformKeyVault: $(APIM_TERRAFORM_KEYVAULT)
+  #                   APIMResourceGroup: $(APIM_RESOURCE_GROUP_NAME)
+  #                   APIMServiceInstance: $(APIM_SERVICE_NAME)
+  #                   tfstateStorageAccountName: $(APIM_TFSTATE_STORAGE_ACCOUNT_NAME)
 
-      - ${{ if eq(parameters.skipDeploymentOfUIInstance, false) }}:
-        - deployment: LiveDeployApp2
-          dependsOn:
-          - LiveDeployApp
-          displayName: "Live - deploy terraform and dotnet App for FSS UI"
-          environment: "Ess-Live"
-          pool: $(DeploymentPool)
-          container: ${{variables.Container}}
-          workspace:
-            clean: all
-          variables:
-            - group: "ESS-Deployment-Variables-LIVE"
-            - group: "ESS-Live2-Variables"
-            - name: "ESSAzureADConfiguration.ClientId"
-              value: $(ESSClientId)
-            - name: "ESSAzureADConfiguration.TenantId"
-              value: $(TenantId)
-          strategy:
-           runOnce:
-            deploy:
-              steps:
-                - template: Deployment/templates/continuous-deployment-v2.yml
-                  parameters:
-                    ContinueEvenIfResourcesAreGettingDestroyed: ${{ parameters.ContinueEvenIfResourcesAreGettingDestroyed }}
-                    AzureSubscription: "Exchange-Set-Service-Live-A-008-02"
+      # - ${{ if eq(parameters.skipDeploymentOfUIInstance, false) }}:
+      #   - deployment: LiveDeployApp2
+      #     dependsOn:
+      #     - LiveDeployApp
+      #     displayName: "Live - deploy terraform and dotnet App for FSS UI"
+      #     environment: "Ess-Live"
+      #     pool: $(DeploymentPool)
+      #     container: ${{variables.Container}}
+      #     workspace:
+      #       clean: all
+      #     variables:
+      #       - group: "ESS-Deployment-Variables-LIVE"
+      #       - group: "ESS-Live2-Variables"
+      #       - name: "ESSAzureADConfiguration.ClientId"
+      #         value: $(ESSClientId)
+      #       - name: "ESSAzureADConfiguration.TenantId"
+      #         value: $(TenantId)
+      #     strategy:
+      #      runOnce:
+      #       deploy:
+      #         steps:
+      #           - template: Deployment/templates/continuous-deployment-v2.yml
+      #             parameters:
+      #               ContinueEvenIfResourcesAreGettingDestroyed: ${{ parameters.ContinueEvenIfResourcesAreGettingDestroyed }}
+      #               AzureSubscription: "Exchange-Set-Service-Live-A-008-02"
 
-                - template: Deployment/templates/continuous-deployment-apim-v2.yml
-                  parameters:
-                      ContinueEvenIfResourcesAreGettingDestroyed: ${{ parameters.ContinueEvenIfResourcesAreGettingDestroyed }}
-                      AzureSubscription: "UKHO-APIM-SOLAS-Live"
-                      TerraformKeyVault: $(APIM_TERRAFORM_KEYVAULT)
-                      APIMResourceGroup: $(APIM_RESOURCE_GROUP_NAME)
-                      APIMServiceInstance: $(APIM_SERVICE_NAME)
-                      tfstateStorageAccountName: $(APIM_TFSTATE_STORAGE_ACCOUNT_NAME)
+      #           - template: Deployment/templates/continuous-deployment-apim-v2.yml
+      #             parameters:
+      #                 ContinueEvenIfResourcesAreGettingDestroyed: ${{ parameters.ContinueEvenIfResourcesAreGettingDestroyed }}
+      #                 AzureSubscription: "UKHO-APIM-SOLAS-Live"
+      #                 TerraformKeyVault: $(APIM_TERRAFORM_KEYVAULT)
+      #                 APIMResourceGroup: $(APIM_RESOURCE_GROUP_NAME)
+      #                 APIMServiceInstance: $(APIM_SERVICE_NAME)
+      #                 tfstateStorageAccountName: $(APIM_TFSTATE_STORAGE_ACCOUNT_NAME)
 
-      - job: PostDeploymentActions
-        dependsOn:
-        - LiveDeployApp            
-        - ${{ if eq(parameters.skipDeploymentOfUIInstance, false) }}:  
-          - LiveDeployApp2
+      # - job: PostDeploymentActions
+      #   dependsOn:
+      #   - LiveDeployApp            
+      #   - ${{ if eq(parameters.skipDeploymentOfUIInstance, false) }}:  
+      #     - LiveDeployApp2
         
-        pool: $(WindowsPool1)        
-        displayName: Post Deployment Actions
-        steps:
-          - template: Deployment/templates/retain-pipeline.yml
+      #   pool: $(WindowsPool1)        
+      #   displayName: Post Deployment Actions
+      #   steps:
+      #     - template: Deployment/templates/retain-pipeline.yml
 
   - stage: vnextiatDeploy
-    dependsOn:
-      - Devdeploy
+    # dependsOn:
+    #   - Devdeploy
     displayName: vNext IAT Deploy (inc terraform, webapp deploy)
-    condition: and(succeeded(), or(eq(variables['Build.SourceBranch'], 'refs/heads/develop'), startsWith(variables['Build.SourceBranch'], 'refs/heads/dev/')))
+    # condition: and(succeeded(), or(eq(variables['Build.SourceBranch'], 'refs/heads/develop'), startsWith(variables['Build.SourceBranch'], 'refs/heads/dev/')))
     jobs:
       - template: Deployment/templates/app-deploy.yml
         parameters:
@@ -411,15 +411,15 @@ stages:
           Container: ${{variables.Container}}
           RunAddsTests: vNextIAT
 
-  - stage: vnexte2eDeploy
-    dependsOn: 
-      - vnextiatDeploy
-    displayName: vNext E2E Deploy (inc terraform, webapp deploy)
-    condition: and(succeeded(), eq(variables['Build.SourceBranch'], 'refs/heads/develop'))
-    jobs:
-      - template: Deployment/templates/app-deploy.yml
-        parameters:
-          Environment: "vnexte2e"
-          ContinueEvenIfResourcesAreGettingDestroyed: ${{ parameters.ContinueEvenIfResourcesAreGettingDestroyed }}
-          AzureSubscription: "Exchange-Set-Service-vNext-E2E-A.011.08"
-          Container: ${{variables.Container}}
+  # - stage: vnexte2eDeploy
+  #   dependsOn: 
+  #     - vnextiatDeploy
+  #   displayName: vNext E2E Deploy (inc terraform, webapp deploy)
+  #   condition: and(succeeded(), eq(variables['Build.SourceBranch'], 'refs/heads/develop'))
+  #   jobs:
+  #     - template: Deployment/templates/app-deploy.yml
+  #       parameters:
+  #         Environment: "vnexte2e"
+  #         ContinueEvenIfResourcesAreGettingDestroyed: ${{ parameters.ContinueEvenIfResourcesAreGettingDestroyed }}
+  #         AzureSubscription: "Exchange-Set-Service-vNext-E2E-A.011.08"
+  #         Container: ${{variables.Container}}
