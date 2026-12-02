@@ -28,6 +28,9 @@ parameters:
   - 'skip'
   - 'vNextIAT'
   - 'IAT'
+- name: deployedService
+  type: string
+  default: 'PS'
 
 jobs:
 - deployment: DeployApp${{parameters.v2Modifier}}
@@ -96,5 +99,6 @@ jobs:
     parameters:
       serviceConnection: 'addse2eauto Test - A.011.13'
       environment: ${{ parameters.RunAddsTests }}
+      deployedService: ${{ parameters.deployedService }}
       dependsOn:
       - DeployApp${{parameters.v2Modifier}}
