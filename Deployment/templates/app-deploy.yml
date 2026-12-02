@@ -30,7 +30,7 @@ parameters:
   - 'IAT'
 - name: deployedService
   type: string
-  default: 'PS'
+  default: 'ESS'
 
 jobs:
 - deployment: DeployApp${{parameters.v2Modifier}}
