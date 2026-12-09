@@ -195,3 +195,10 @@ removed {
     destroy = false
   }
 }
+
+#dashboard
+
+import {
+  to = module.azure-dashboard.azurerm_portal_dashboard.azure-dashboard
+  id = "${azurerm_resource_group.rg.id}/providers/Microsoft.Portal/dashboards/ESS-${local.env_name}-Monitoring-Dashboard${var.suffix}"
+}

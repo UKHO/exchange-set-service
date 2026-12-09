@@ -27,7 +27,7 @@ resource "azurerm_windows_web_app" "webapp_service" {
   site_config {
     application_stack {
       current_stack = "dotnet"
-      dotnet_version = "v8.0"
+      dotnet_version = "v10.0"
     }
     
     always_on         = true
@@ -58,6 +58,8 @@ resource "azurerm_windows_web_app" "webapp_service" {
   }
 
   https_only = true
+  # Approving a private endpoint disables public access unless this is set explicitly.
+  public_network_access_enabled = true
 }
 
 resource "azurerm_windows_web_app_slot" "staging" {
@@ -73,7 +75,7 @@ resource "azurerm_windows_web_app_slot" "staging" {
   site_config {
     application_stack {
       current_stack = "dotnet"
-      dotnet_version = "v8.0"
+      dotnet_version = "v10.0"
     }
     
     always_on         = true
