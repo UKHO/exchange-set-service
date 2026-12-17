@@ -44,7 +44,6 @@ namespace UKHO.ExchangeSetService.API
         {
             var builder = WebApplication.CreateBuilder(args);
 
-            builder.Configuration.AddEnvironmentVariables();
             string kvServiceUri = builder.Configuration["KeyVaultSettings:ServiceUri"];
 
             if (!string.IsNullOrWhiteSpace(kvServiceUri))
@@ -52,6 +51,8 @@ namespace UKHO.ExchangeSetService.API
                 builder.Configuration.AddAzureKeyVault(new Uri(kvServiceUri),
                     new DefaultAzureCredential(new DefaultAzureCredentialOptions { ManagedIdentityClientId = builder.Configuration["ESSManagedIdentity:ClientId"] }));
             }
+
+            builder.Configuration.AddEnvironmentVariables();
 
 #if DEBUG
             builder.Configuration.AddJsonFile("appsettings.local.overrides.json", true, true);
@@ -163,7 +164,6 @@ namespace UKHO.ExchangeSetService.API
             builder.Services.AddScoped<IAzureTableStorageClient, AzureTableStorageClient>();
             builder.Services.AddScoped<IFileShareServiceCache, FileShareServiceCache>();
             builder.Services.AddScoped<IAzureAdB2CHelper, AzureAdB2CHelper>();
-            builder.Services.AddApplicationInsightsTelemetry();
             builder.Services.AddAllElasticApm();
 
             builder.Services.AddHeaderPropagation(options =>
