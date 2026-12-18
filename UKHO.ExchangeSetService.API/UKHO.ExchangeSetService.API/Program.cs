@@ -44,6 +44,7 @@ namespace UKHO.ExchangeSetService.API
         {
             var builder = WebApplication.CreateBuilder(args);
 
+            builder.Configuration.AddEnvironmentVariables();
             string kvServiceUri = builder.Configuration["KeyVaultSettings:ServiceUri"];
 
             if (!string.IsNullOrWhiteSpace(kvServiceUri))
@@ -51,8 +52,6 @@ namespace UKHO.ExchangeSetService.API
                 builder.Configuration.AddAzureKeyVault(new Uri(kvServiceUri),
                     new DefaultAzureCredential(new DefaultAzureCredentialOptions { ManagedIdentityClientId = builder.Configuration["ESSManagedIdentity:ClientId"] }));
             }
-
-            builder.Configuration.AddEnvironmentVariables();
 
 #if DEBUG
             builder.Configuration.AddJsonFile("appsettings.local.overrides.json", true, true);
